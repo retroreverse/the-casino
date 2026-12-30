@@ -52,3 +52,7 @@ Original per-target handoff and recovery notes are preserved in `dos/`, `nt/`, `
     - `show_prompt` must take an `int`: with a `short` it is 9 bytes instead of 8, and everything after
     - build.py writes tool output to files. With a pipe, Wine's services keep it open and the first
 
+## Version History (Git Tags)
+
+- **`v1.0-logcas`:** The Casino v1.0 (LOGCAS.DLL DOS byte-exact)
+- **`v2.0-sfacas`:** The Casino v2.0 (Unified DOS + NT #ifdef GCWINNT SFACAS.DLL byte-exact)

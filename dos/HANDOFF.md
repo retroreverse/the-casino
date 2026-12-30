@@ -1,118 +1,110 @@
-# casino-decomp / build/whole-dll — HANDOFF (2026-12-19)
+# casino-decomp / build/whole-dll-sfacas-wg3 — HANDOFF (2026-12-22)
+
+The Casino for Worldgroup 3 DOS, SFACAS 1.05 (`SFACAS.DLL`, Soft Arts).
 
 **Status: COMPLETE. Byte-identical.**
 
+"1.05" is the version in the archive's `FILE_ID.DIZ` ("Ver 1.05-WG 3 DOS"). The DLL itself says
+`1.00`, and the source therefore does too.
+
 ## Build
 
-    cd reconstructions/casino-decomp/build/whole-dll
-    python3 build.py        # prepare.py (generate) -> RUN.BAT under headless dosbox-staging -> LOGCAS.DLL
-    python3 compare.py      # NE segment diff; exit 0 only if identical
-    cmp -s ../../../../research/nextgen-bbs/linux-live/byo-all/casino/LOGCAS.DLL LOGCAS.DLL
+    cd reconstructions/casino-decomp/build/whole-dll-sfacas-wg3
+    python3 build.py             # clean rebuild, link, cmp -s; exit 0 only if identical (about 14 s)
+    python3 build.py compile     # only compile SRC/*.C (or: compile NAME ...)
+    python3 compare.py           # the two DLLs segment by segment
+    cmp -s SFACAS.DLL ref/SFACAS.DLL
 
-Toolchain: Borland C++ 3.1 (`research/mbbs-62-td/toolchain/BC31`: BCC, TLIB, IMPLIB, TLINK 5.1),
-Phar Lap `c0phdll` + `fpdmy` + `phapi` (`research/mbbs-62-td/toolchain/RUN286/BC3/LIB`), `mathh`.
-Flags `-c -ml -2 -O -W- -K`.
+`build.py` deletes `work/` and the old DLL first and extracts the reference from the archive again.
 
-## Result (verified on the last build)
+## Result (verified on the last clean rebuild)
 
-- `cmp -s` exit 0; 71834 bytes;
-  SHA-256 `9e0ce54a31eff537beedd4284404b45995426140bf6211920b6806c66eb845af` (reference and built).
-- All 10 NE segments 0 diff, relocation sets equal, header equal.
-- No `asm` / `__emit__` in `L*.C`, `D*.C`, `PAD.C`; no post-link patching (the DLL is TLINK's output).
-- Data units (D5, D7, D8), 3548 bytes: 211 strings (1586 B), 1 text table (200), 41 scalars (94),
-  19 pointers (76), 11 pointer tables (621), 9 typed tables/structs (372), 5 zero runs (599),
-  **0 opaque bytes**.
+| Check | Result |
+|---|---|
+| Size | 73,220 bytes (reference and built) |
+| SHA-256 | `e6b8bde23900eac6337f0e0785288f1195f7f7ac3cebfd94111e7f5c6781d6f1` (both) |
+| `cmp -s` | exit 0 |
+| Against a DLL extracted from the zip a second time, by hand | `cmp -s` exit 0 |
+| Segments | all 16 equal, relocations included |
+| `asm`, `__emit__`, `#pragma` in `SRC/` | none |
+| Runs of 3 or more raw hex bytes in `SRC/` | none |
+| Patching after the link | none; `SFACAS.DLL` is a copy of TLINK's `work/SFACAS.DLL` |
+
+**Not tested:** the DLL was not run on a Worldgroup server.
+
+## Toolchain
+
+All of it runs headless in dosbox-staging; the tool folders are mounted read-only.
+
+| Tool | From |
+|---|---|
+| BCC 5.0, TASM 4.0 | `research/dos-ico/toolchain/BC50` |
+| IMPLIB, TLINK 7.1.28.1 | `research/elwynor-rebuilds/toolchains/borland-5.0-jan96-dod/BC5` |
+| `MATHH.LIB` | `research/wg313-dos/toolchain/BC5` |
+| `FPDMY.OBJ`, `PHAPI.LIB` (Phar Lap 286 SDK 3.1) | `research/dos-ico/toolchain/PHAR312/BC4/LIB` |
+| Headers, `WGSERVER.DEF`, `GALGSBL.DEF` | Worldgroup 3.00 DOS source CD, `wgmod/wg312-recovery/older-cd/dos/unpacked/GALSRC` |
+
+Compiler options are those of Galacticomm's `GCRULES.MAK` for OS=DOS, MODEL=P, plus `-g0` (no limit on
+warnings). Linker: `/m /n /s /Twd`.
+
+### The start-up object is a reconstruction
+
+`C0WGDLL.OBJ` is **not** a genuine vendor object. Galacticomm's `bc5\lib\c0phdll.obj` is lost, so the
+start-up is assembled from `research/dos-gsbl-wg3/src96/c0wgdll.asm`, the 2026 reconstruction that the
+Fazuul, Kyrandia and BladeMaster WG 3 builds also use. This is the only assembly in the build; the game
+and its library are all C.
+
+- Phar Lap's genuine 3.1 `C0PHDLL.OBJ` was tried in its place: TLINK 7.1 stops with "No program entry point".
+- `build.py` makes two changes to a copy of that file, marked `LLM-RESTORED`: an empty `FARORDER`
+  segment (as in Fazuul and Kyrandia), and a public label `BCC286_EXE` on the 12 zero bytes at
+  DGROUP:002C. The reference exports that name there, and Phar Lap's own object has the same public.
+  The label adds no bytes.
+- The SHA-256 of the source and of the assembled object are both checked.
 
 ## Layout
 
-- `prepare.py` — project description (shards part01–11, objects L2/L3/L4 + D5/D7/D8, source edits,
-  data hints); writes the units, DEFs, `BUILD.LNK`, `RUN.BAT`.
-- `gen/` — generator (copied from lunatix, patched; see comments in `gen/wholedll.py`).
-- Link: `PAD c0phdll fpdmy L2 D5` + `LOGLIB.LIB` (L3 D7 L4 D8 via TLIB, so their data follows
-  mathh's far data) + own import libs (IMPLIB from generated `MAJORBBS.DEF` / `GALGSBL.DEF`).
+- `SRC/SFACAS.C` — the module in one unit; `SFACAS.H` has the records, flags and phases.
+- `SRC/SFACASM.H` — message and option numbers; same as in the NT build.
+- Soft Arts library, linked in this order: `DATETIME ROTATE REPROMPT ERRMSG SHA PRODUCT SHOWFILE PROMPT
+  RANDOM REGCHECK ANSIRSTR SPR2 UPTEXT REGLABEL MSGUTIL VSPR2`. Most of it comes from the BladeMaster
+  SFA100 WG 3 build. `DATETIME.C` is from the NT build.
+- `SRC/SFACAS.DEF` — exports `BCC286_EXE` @1 and `_INIT__SFACAS` @2.
+- `ref/` — the reference DLL and the unpacked archive. `work/` — everything the last build made.
+- `tools/` — `ne.py` (NE reader), `dis.py` (disassembler), `fdiff.py` (function-by-function diff).
+
+Names of functions, structures and variables are ours. The binary only gives the export names.
+
+## Differences from SFACAS 1.00 for NT
+
+The game logic is that of the NT build. `SFACAS.MSG`, `SFACAS.MDF` and `SFACAS.INS` are identical in the
+two releases. What the source has different:
+
+- **Platform name** in the registration text: `WG3D`, not `WG3NT`. So the text a key is made from
+  differs between the two versions.
+- **Records.** `int` is 16 bits, pointers are far, and members are not aligned. A record of `SFACAS.DAT`
+  is 252 bytes (248 for NT), so the two versions cannot share a player file.
+- **Host interface.** The 3.00 DOS SDK names: `dfa*` macros for the Btrieve calls, `INJOIP`, `ABOIP`,
+  `INVISB`, `NOHDWE` and `CRDXMT` for the flags.
+- **Types and names.** `exclbj` is a `long`. `rsptim` became `rspsec`, because the SDK has a `rsptim`.
+- **House with a pair, last round.** Same condition, written the other way round.
+
+The other edits only change the order of declarations, `break`s and where a value is assigned.
+For the changes since LOGCAS 5.10 see `../whole-dll-nt/HANDOFF.md`.
+
+## What made the bytes match
+
+- **Stack order.** Locals take slots in the order they are declared, first one nearest BP. Register
+  variables take none.
+- **`break` decides how equal tails are merged.** With a `break;` after the last case of a `switch`,
+  BCC 5.0 keeps the first copy and jumps back to it; without it, the last copy is kept. The same
+  happens at `if`/`else` arms: `bet_command` and `run_tables` only match with a `break;` inside the arm.
+- **Assignment in a call.** `f(x=expr)` pushes the registers; `x=expr; f(x);` pushes the variable.
+- **Data order.** Uninitialised data follows initialised data, in order of first declaration, `extern`s
+  in headers included. Strings come last.
+- **`char a[10]={0}`, not `=""`.** The second form moved the data after it by a byte.
+- **Library order.** Unlike NT, `SPR2` and `UPTEXT` come before `REGLABEL`, and `VSPR2` is last.
 
 ## Remaining
 
-Nothing. Not committed (by instruction). `src/`, the reference DLL and the toolchains were only read.
-
-
-## Paladine-blended source pass (2026-12-22)
-
-The full baseline rebuild was byte-identical before edits: `python3 build.py` exit 0,
-`cmp -s` exit 0, 71,834 bytes, SHA-256
-`9e0ce54a31eff537beedd4284404b45995426140bf6211920b6806c66eb845af`.
-
-### Persistent generation and vocabulary
-
-`prepare.py` now finishes with `humanize.py`. `human_names.json` is the local address/name
-catalog; builds do not depend on either sibling tree. Game names were cross-checked against
-`whole-dll-nt/src/SFACAS.C`, its headers and message catalog, and the WG3 DOS sibling's
-source/layout notes. Shared names include `cmd_ante`, `rank_hand`, `settle_round`, `plr`,
-`hnd`, `tbl`, `dealers`, and the message option mnemonics. `casino_version` avoids the DOS
-SDK's `version`; `rspsec` follows the WG3 DOS spelling because that SDK also owns `rsptim`.
-The earlier DOS library has additional functions absent from the later NT library; those
-are named from their own behavior rather than assigned an unrelated NT function name.
-
-The generated `L2.H`, `L3.H`, and `L4.H` contain the shard-specific declaration views.
-They intentionally remain separate types: collapsing differently typed views can change
-BC31 alias analysis and generated instructions (sic). All 361 record fields have `+0xNN`
-comments and compiler-checked `offsetof` assertions; every measured record also has a
-`sizeof` assertion. No `unk_0xNN` fields remain. Reserved gaps retain their original widths.
-Every one of the 260 functions has an author-voice comment ending with its original
-`SS:OOOO` address. `.clang-format` expands compact functions and branches. The formatter
-must preserve all C tokens and every preprocessor directive exactly: separating `-G-`
-into `-G -` is invalid for BC31 despite having the same punctuation tokens (sic).
-`clang-format` 23.1.5 was used for this rebuild and is now a generation dependency.
-
-### Before -> after (identifier occurrences in active units)
-
-The baseline counts cover `L2.C`, `L3.C`, `L4.C`, `D5.C`, `D7.C`, `D8.C`, and `PAD.C`.
-The final counts include the generated headers as well, so moving declarations does not
-hide remaining placeholders. `HUMANIZE_BASELINE.json` preserves the original counts.
-
-| Pattern | Before | After |
-|---|---:|---:|
-| `sub_*` | 1,294 | 0 |
-| `dNN_*` | 1,931 | 0 |
-| `s_*` | 0 | 0 |
-| `g_*` | 46 | 0 |
-| `loc_*` | 0 | 0 |
-| `argN` (including `arg1`, `arg2`) | 0 | 0 |
-| `goto` | 38 | 26 |
-
-Twelve common-return jumps became ordinary returns without changing a byte. The common
-exits in CALL, CARDS, FOLD, PASS, and SHUFFLE must retain their layout: replacing them as
-whole groups changed lengths or branches. Each of the 17 remaining direct-return
-candidates was also rebuilt separately; none matched. `control_flow_review.json` records
-those outcomes. Rewriting ANTE's error branch as a positive enclosing `if` kept its length
-but changed seven bytes. Remaining cross-case and shared-message jumps retain their
-original targets. Each retained jump carries a short `(sic)` explanation. Discarded
-register-scoring reads and unterminated adjacent string slices also carry `(sic)` notes.
-
-### Verification and maintenance
-
-The previous build runner checked compiler/linker success but did not itself enforce the
-handoff's binary identity claim. It now runs a source audit and an actual `cmp -s`, checks
-the target SHA-256, and fails on mismatch. `verify.py` additionally runs `fdiff.py`, whose
-exit status now fails when a function differs. The audit checks all generated code AND
-headers, addressed function coverage, forbidden constructs, explained jumps, and checked
-field offsets. Five generator regressions cover lexical safety, packed arrays/pointers/
-embedded records, unknown types, exact preservation of Borland directives, and all active
-translation units. These are source-only changes; no clean-room behavior or specs changed.
-
-Final verification after deleting generated C, generated headers, OBJ, DLL, and MAP files:
-
-- `python3 build.py`: exit 0; DOSBox exit 0; TLINK exit 0; no linker errors.
-- Reference and built DLL: 71,834 bytes; `cmp -s` exit 0; SHA-256
-  `9e0ce54a31eff537beedd4284404b45995426140bf6211920b6806c66eb845af`.
-- `python3 compare.py`: exit 0; all 10 NE segments and relocation sets equal.
-- `python3 fdiff.py`: exit 0; 0 of 260 functions differ in size or bytes.
-- `python3 -m unittest -v test_humanize.py`: all five tests pass.
-- No inline assembly, emission intrinsics, runs of raw hex bytes, or post-link patching.
-
-No pre-existing stale backup/snapshot files were present, so none were pruned. Temporary
-helpers created for this pass (`catalog_names.py`, `review_returns.py`, `return_trial.txt`,
-`control_flow.json`) were removed after checking their references; no retained build or
-verification script depends on them. The compact branch-review evidence was retained.
-All writes remained in this folder. Upstream sources, sibling trees, reference assets,
-and archives were only read. No commits or pushes were made.
+Nothing. Not committed (by instruction). Only this folder was written: `src/`, `build/whole-dll/`,
+`build/whole-dll-nt/`, the archives and the toolchains were only read.

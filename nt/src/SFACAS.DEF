@@ -1,0 +1,4 @@
+LIBRARY SFACAS
+EXPORTS
+    _init__sfacas        @1
+    __DebuggerHookData   @2
