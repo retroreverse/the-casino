@@ -1,0 +1,7 @@
+PAD p:\c0phdll p:\fpdmy +
+L2 +
+D5
+LOGCAS.DLL
+LOGCAS.MAP /m
+p:\phapi b:\lib\mathh LOGLIB GALIMP GSBLIMP /Twd /s /n
+LOGCAS.DEF
