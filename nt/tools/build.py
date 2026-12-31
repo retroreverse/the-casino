@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC, OBJ, OUT = ROOT.parent / 'src', ROOT / 'obj', ROOT / 'out'
 PREFIX = ROOT / 'wineprefix'
-DEDOS = Path.home().joinpath('agent/dedos')
+DEDOS = Path(os.environ.get('RETRO_WORKSPACE', '.'))
 BC = DEDOS / 'research/nt-gsbl/toolchain/BC50'
 TLIB = DEDOS / 'research/nt-gsbl/toolchain/BC5/BIN/TLIB.EXE'
 SDK = DEDOS / 'research/elwynor-rebuilds/ezeglobs/build/nt-sdk'
@@ -26,7 +26,7 @@ FAKETIME = DEDOS / 'research/elwynor-rebuilds/ezedmpst/classic/EZEDMPST/libfaket
 TOOLS = {  # the February 1996 compiler
     BC / 'BIN/bcc32.exe': '30740914bef525244166b5920cb404f27b3f7ef875c091f1088d8b47ac491ee5',
 }
-REF = Path.home().joinpath('agent/dedos/reconstructions/casino-decomp/build/whole-dll-nt/ref/SFACAS.DLL')
+REF = Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'reconstructions/casino-decomp/build/whole-dll-nt/ref/SFACAS.DLL'
 REFSHA = 'a91917ea94382409511fdcd7a536ecc13b1c70a77493d26682740a4711c3d251'
 LINKED = datetime.datetime(1998, 1, 22, 12, 15, 26)     # the TimeDateStamp of SFACAS.DLL
 

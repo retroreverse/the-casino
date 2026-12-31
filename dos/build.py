@@ -12,7 +12,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SRC, WORK, REF = HERE.parent / 'src', HERE / 'work', HERE / 'ref'
-RESEARCH = Path.home().joinpath('agent/dedos/research')
+RESEARCH = Path(os.environ.get('RETRO_WORKSPACE', '.')) / 'research'
 SDK = Path.home().joinpath('agent/wgmod/wg312-recovery/older-cd/dos/unpacked/GALSRC')  # WG 3.00 DOS source CD
 MOUNTS = {
     'b': RESEARCH / 'dos-ico/toolchain/BC50',           # Borland C++ 5.0: BCC, headers; TASM 4.0
