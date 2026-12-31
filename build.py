@@ -12,7 +12,7 @@ import argparse, os, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-TARGETS = {'dos': [('dos-whole', 'dos-whole', ['python3', 'build.py']), ('dos-sfacas', 'dos-sfacas', ['python3', 'build.py']), ('dos-sfacas-wg3', 'dos-sfacas-wg3', ['python3', 'build.py'])], 'nt': [('nt-whole', 'nt-whole', ['python3', 'tools/build.py'])], 'utils': []}
+TARGETS = {'dos': [('dos', 'dos', ['python3', 'build.py'])], 'nt': [], 'utils': []}
 
 def run_cmd(label, rel_dir, cmd):
     cwd = ROOT / rel_dir
