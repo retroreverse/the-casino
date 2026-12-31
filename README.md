@@ -1,32 +1,33 @@
-# The Casino (`LOGCAS.DLL`)
+# The Casino (`LOGCAS.DLL` / `SFACAS.DLL`)
 
-Unified MajorBBS / Worldgroup source repository (DOS + NT + support utilities).
+Unified MajorBBS / Worldgroup source repository (DOS + Worldgroup 3.x NT).
 
 ## Status Summary
 
 | Field | Value |
 |---|---|
 | **Module / Game** | The Casino |
-| **DLL / Binary ID(s)** | `LOGCAS.DLL` |
-| **Version(s)** | MBBS 6.x |
-| **DOS Platform** | Yes (BC++ 3.1 NE16) |
-| **NT Platform** | Yes (BC++ 5.0 PE32) |
-| **DOS Byte-Exact** | Whole-DLL Exact (`cmp -s` exit 0) |
-| **NT Byte-Exact** | Whole-DLL Exact (`SFACAS.DLL`, `cmp -s` exit 0) |
+| **DLL / Binary ID(s)** | `LOGCAS.DLL` (v5.10 DOS), `SFACAS.DLL` (v1.05 WG3 DOS / v1.00 WG3 NT) |
+| **Version(s)** | MBBS 6.x / Worldgroup 3.x DOS & NT |
+| **DOS Platform** | Yes (BC++ 3.1 / 5.0 NE16) |
+| **NT Platform** | Yes (BC++ 5.0 PE32, `nt/build.py` + `nt/BUILD.BAT`) |
+| **DOS Byte-Exact** | Tier 1 — Whole-DLL Exact (`cmp -s` exit 0, `73,220` bytes) |
+| **NT Byte-Exact** | Tier 1 — Whole-DLL Exact (`SFACAS.DLL`, `cmp -s` exit 0, `53,248` bytes) |
 | **Humanization** | Full (Paladine-polished) |
-| **Source Unification** | DOS (`dos-whole/`, `dos-sfacas/`, `dos-sfacas-wg3/`) + NT (`nt-whole/`, `SFACAS.DLL` 1.00 byte-exact) |
+| **Source Unification** | Unified `src/` tree with `#ifdef GCWINNT` (`dos/` + `nt/`) |
 | **Support Utilities** | None |
 
 ## Build & Verification
 
 ```bash
-python3 build.py                 # build & verify all targets (DOS, NT, utils)
-python3 build.py --target dos    # DOS only (or BUILD_TARGET=dos)
-python3 build.py --target nt     # NT only  (or BUILD_TARGET=nt)
-python3 build.py --target utils  # support utilities only
+RETRO_WORKSPACE=/path/to/workspace python3 build.py                 # build & verify all targets (DOS + NT)
+RETRO_WORKSPACE=/path/to/workspace python3 build.py --target dos    # DOS only (or BUILD_TARGET=dos)
+RETRO_WORKSPACE=/path/to/workspace python3 build.py --target nt     # NT only  (or BUILD_TARGET=nt)
 ```
 
-Original per-target handoff and recovery notes are preserved in `dos/`, `nt/`, `utils/`, or `docs/`.
+On native DOS/Windows, run `BUILD.BAT` (or `BUILD.BAT DOS` / `BUILD.BAT NT`, or `nt\BUILD.BAT` directly for Borland C++ 5.0 Win32).
+
+Original per-target handoff and recovery notes are preserved in `dos/` and `nt/`. See `RELEASE_NOTES.md` for the Worldgroup 3.x NT drop-in release manifest and sysop installation steps.
 
 ## Known Original Bugs & DOS/NT Notes
 

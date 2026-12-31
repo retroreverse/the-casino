@@ -19,6 +19,14 @@ if errorlevel 1 (popd & exit /b 1)
 popd
 if /i "%TARGET%"=="DOS" goto end
 :check_nt
+if /i "%TARGET%"=="ALL" goto do_nt
+if /i "%TARGET%"=="NT" goto do_nt
+goto end
+:do_nt
+pushd nt
+call BUILD.BAT
+if errorlevel 1 (popd & exit /b 1)
+popd
 
 :end
 echo Done.
